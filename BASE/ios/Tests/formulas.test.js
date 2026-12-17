@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {initialState,n,hourly,quoteTotals,progress,owed,owedTotal,newClient}=require('../Web/app.js');
+const s=initialState(), close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+close(hourly(s.calc).equip,25000/(4*12*100));
+close(hourly(s.calc).space,12);
+close(hourly(s.calc).work,200);
+close(hourly(s.calc).cost,217.20833333333334);
+close(hourly(s.calc).rate,260.65);
+const t=quoteTotals(s.quote,s.calc);
+close(t.hrs,120);close(t.work,24000);close(t.oper,2065);close(t.tot,(24000+2065+500)*1.1*1.2);
+assert.equal(progress(s.clients[0]),65);assert.equal(owed(s.clients[0]),7500);assert.equal(owed(s.clients[1]),4000);assert.equal(owedTotal(s),11500);
+s.clients[0].pays.push(['Abono',500]);s.clients[0].mods.push(['Extra',100]);assert.equal(owed(s.clients[0]),7100);
+const c=newClient('X','Y',123);assert.equal(progress(c),0);c.tasks.forEach(t=>t.done=true);assert.equal(progress(c),100);assert.equal(owed(c),123);
+s.calc.hours='0';close(hourly(s.calc).cost,0);assert.equal(n('12,5'),12.5);assert.equal(n('no'),0);
+console.log('Fórmulas y modelos: OK');
